@@ -1,0 +1,27 @@
+# Academic Journal & Conference LaTeX Template Reference
+
+Why standard PDF-to-Word tools fail on scientific papers: `pdfLaTeX`, `XeLaTeX`, and publisher production systems combine **strict two-column geometry**, **subsetted PostScript/Type-1 fonts** (`ABCDEF+NimbusRomNo9L-Regu`, `CMR10`, `LinLibertineT`), and **non-Unicode math glyph fonts** (`CMMI`, `CMSY`, `CMEX`, `MSAM`, `MSBM`, `NewTXMI`).
+
+`pdf-to-word-layout` ships built-in profiles (`--profile auto | <id>`) and automatic X-projection column gutter detection to handle the 10 most common academic templates reliably.
+
+## Supported Journal & Conference Matrix
+
+| Profile ID | Publisher / Venue | LaTeX Class | Default Layout & Page Size | Embedded Font Families | Common Conversion Failure Modes | How `pdf-to-word-layout` Handles It |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **`ieee`** | IEEE Transactions & Conferences | `IEEEtran` | **2-column**, US Letter (`612×792 pt`), 10pt body, 8pt captions | `NimbusRomNo9L`, `Times`, `NewTX`, `TeXGyreTermes` | Column interleaving across `\twocolumn[...]` abstract; `Fig. 1.` captions swallowed into prose; broken justification spaces | X-projection gutter split; spans mapped to `Times New Roman`; in-memory whitespace-span merge; vector figures auto-protected |
+| **`elsevier`** | Elsevier Double-Column | `cas-dc`, `elsarticle` `[5p]` | **2-column**, A4 / Elsevier 5p trim (`~544×742 pt`) | `NimbusRomNo9L`, `CMR`, `LMRoman`, `Charter`, `STIX`, `AdvOT` | Boxed abstract/highlights shifted off column grid; inline `CMMI` symbols become garbled | Preserves boxed headers & running rules in high-DPI background while keeping prose lines editable in column order |
+| **`springer`** | Springer Nature | `sn-jnl`, `svjour3` `[twocolumn]` | **2-column** or 1-column, A4 / US Letter | `TeXGyreTermes`, `NimbusRomNo9L`, `CMR`, `MinionPro`, `MyriadPro` | Shaded abstract box overlaps body text; affiliation footnotes collide with column bottom | Detects column gutter per page; maps Times/Sans families cleanly; protects shaded graphics & equations |
+| **`acm`** | ACM Proceedings & Transactions | `acmart` `[sigconf]` | **2-column**, US Letter, 9–10pt | `LinLibertineT`, `LinBiolinumT`, `Inconsolata` | Page-1 bottom-left ACM copyright strip merges into Column 1; Libertine ligatures (`fi`, `fl`) break | Automatically protects page-1 bottom-left copyright strip; expands ligatures; maps Libertine → `Georgia` / Biolinum → `Arial` |
+| **`revtex`** | APS / AIP Physics (`PRL`, `PRX`, `PRB`) | `revtex4-2` `[reprint]` | **2-column**, US Letter | `CMR`, `LMRoman`, `Times` + dense `CMMI`, `CMSY`, `CMEX`, `MSAM`, `MSBM` | Heavy inline/displayed equations & `widetext` spanning equations turn into mojibake | Math-font & Unicode operator guard locks equations into lossless 288–300 DPI background while keeping prose editable |
+| **`cvpr`** | CVPR / ICCV / ECCV | `cvpr.sty`, `iccv.sty` | **2-column**, US Letter, 10pt Times | `NimbusRomNo9L`, `Times`, `TeXGyreTermes` | Top-of-page full-width teaser `figure*` & wide benchmark `table*` scramble reading order | Academic reading-order sort (`top span → Col 1 → Col 2 → bottom span`) + automatic multi-primitive vector figure clustering |
+| **`icml`** | ICML | `icml*.sty` | **2-column**, US Letter (`6.75×9.0 in`, `0.25 in` gutter) | `NimbusRomNo9L`, `Times`, `CMR` | Wide `0.25 in` gutter misread as table; `algorithm2e` pseudocode rules collapse | Gutter detection tuned to wide separation; framed algorithm/figure clusters preserved cleanly |
+| **`acl`** | ACL / EMNLP / NAACL | `acl.sty` | **2-column**, A4 (`595×842 pt`), 11pt Times | `NimbusRomNo9L`, `Times`, `TeXGyreTermes` | A4 geometry cropped to US Letter by naive tools; linguistic example tables drift | Exact PDF point-for-point page width/height preserved per Word section |
+| **`mdpi`** | MDPI Journals | `mdpi.cls` | Asymmetric **left metadata sidebar (~4.6 cm)** + right body column, A4 | `URWPalladioL`, `Palatino`, `TeXGyrePagella` | Left sidebar metadata (logo, citation, dates) interleaves horizontally into body lines | Protects left metadata sidebar region automatically; maps Palatino/Pagella → `Palatino Linotype` |
+| **`ctex`** | Chinese Academic Journals (中国科学 / 计算机学报 / 自动化学报) | `ctexart`, `GB/T` | **2-column**, A4 | `FandolSong`, `SimSun`, `FangSong`, `SimHei`, `KaiTi`, `FZ*` + Times | Missing East-Asia font declarations (`w:eastAsia`) cause Chinese lines to overflow column width | Sets `w:ascii`, `w:hAnsi`, AND `w:eastAsia` per run with CJK font metrics calibration |
+
+## Choosing the Right Conversion Mode
+
+1. **Run `inspect` first**: `python scripts/cli.py inspect paper.pdf` reports page geometry, detected two-column gutters per page, embedded LaTeX/math fonts, scanned-PDF risk, and the closest journal template.
+2. **Use `fixed` (Hybrid Two-Column Mode)** whenever the PDF is **two-column**, contains **LaTeX math fonts (`CMMI`/`CMSY`/`NewTXMI`)**, or has **dense vector figures**. Every prose line is reconstructed as a positioned editable Word text box in strict academic reading order, while equations, charts, and rules remain razor-sharp at 288–300 DPI.
+3. **Use `convert` (Flowing `pdf2docx` Mode)** when the PDF is a **clean single-column text document** where paragraph reflow editing matters more than exact line-for-line geometry.
+4. **Always run Visual QA**: Re-render the produced DOCX via `scripts/render_word.py` (Word COM on Windows or LibreOffice cross-platform) and inspect the side-by-side comparison PNG and pixel-fidelity score before delivery.

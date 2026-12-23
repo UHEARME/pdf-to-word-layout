@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pdf-to-word-layout"
+version = "1.0.0"
+description = "High-fidelity PDF to Word (DOCX) converter tailored for two-column academic LaTeX papers — preserves columns, math equations, and vector figures with visual QA."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [{name = "UHEARME"}]
+keywords = [
+  "pdf-to-word",
+  "pdf2docx",
+  "docx",
+  "academic-papers",
+  "latex",
+  "two-column",
+  "math-formulas",
+  "layout-preservation",
+  "pymupdf",
+  "agent-skill",
+]
+dependencies = [
+  "pymupdf>=1.24.0",
+  "python-docx>=1.1.0",
+  "pdf2docx>=0.5.8",
+  "lxml>=5.0.0",
+  "numpy>=1.26.0",
+  "Pillow>=10.0.0",
+]
+
+[project.optional-dependencies]
+windows = ["pywin32>=306"]
+dev = ["pytest>=8.0.0"]
+
+[project.urls]
+Homepage = "https://github.com/UHEARME/pdf-to-word-layout"
+Repository = "https://github.com/UHEARME/pdf-to-word-layout"
+Issues = "https://github.com/UHEARME/pdf-to-word-layout/issues"
+
+[project.scripts]
+pdf-to-word = "cli:main"
+pdf2word-layout = "cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "scripts"}
+py-modules = ["cli", "convert", "fixed_layout", "font_resolver", "journal_profiles", "render_word"]
